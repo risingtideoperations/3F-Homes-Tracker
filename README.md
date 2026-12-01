@@ -36,3 +36,12 @@ Keys in `flips.agent_keys`: Rob's Claude, Ryan's Claude. Each can read `GET /web
 - `"as_is_price"`: in Closed, Make-Ready and Listed As-Is, profit uses this price with reno spent so far. Without it, profit uses the target (after-reno) price with the full reno scope.
 - Addresses match exactly first, then by house number and first street word ("605 Manchester Ln" = "605 Manchester Dr", "216 O'Neal" = "216 Oneal"). An unmatched address only creates a house when its stage is blank or Under Contract.
 - Every applied email stores `flips.updates.warnings`: new house, fuzzy match, no match, unknown stage, ignored fields, removals. The scheduled QuickBooks run reports them.
+
+## 12/1/2026 audit
+- `sql/019_dec_audit.sql`. The Missing-info list (page tab + agent feed) now also asks for: the Rent Manager cost list on an owned house that has none, a missing acquisition fee (a `category: other` row, amount 0 if none), carrying costs older than 14 days, a rehab budget that QuickBooks spend has passed by 10%, the as-is list price on a Listed As-Is house, the after-rehab price when a Renovating/Listed house shows a loss, and the sale terms when a listed house's note says it is under contract. The buy-closing-cost question quotes the cash-to-close difference. The page prints each question next to its label.
+- Moving a house to Renovating clears its as-is `list_date`; the relist sends a new one.
+- The agent feed's `how_to_update.extras` documents `as_is_price`, reno dates, `clear` and `remove`.
+- `summary.unread_updates` counts only emails (a failed QuickBooks pull has no email id).
+- `sql/020_rob_questions_email.sql` + n8n "3F Flips — Questions to Rob" (`xhAHHPkBesERAu3y`, `n8n/rob-questions.js`, 7:20 AM CT): emails rob3fhome@gmail.com the open questions, only when the list (house + field) changed since the last send (`sync_state.rob_questions_hash`).
+- QuickBooks check: all 11 tracker houses with a job match the GL to the penny ($378,030.48 invoiced). 1213 Ware Blvd and 2301 Jacobs Rd have no QuickBooks job yet.
+- The scheduled run reports unmatched jobs from `flips.summary` (ignored jobs don't count) and also checks parent-billed pending charges.

@@ -176,7 +176,7 @@ async function load() {
     db.from('allowed_viewers').select('email', { count: 'exact', head: true }),
     db.from('gaps').select('id,address,stage,stage_no,missing,missing_count')
   ]);
-  const err = [sum,dash,sched,costs,hist].find(r => r.error);
+  const err = [sum,dash,sched,costs,hist,gaps].find(r => r.error);
   if (err) { root.innerHTML = `<main style="max-width:420px;margin-top:60px"><div class="card"><h2>3F Flip Tracker</h2><p class="mut">Couldn't load data: ${esc(err.error.message)}</p><button class="p" onclick="location.reload()">Try again</button></div></main>`; return; }
   const { data: { user } } = await sb.auth.getUser();
   // RLS shows allowed_viewers rows only to viewers, so a zero count means no access.
@@ -291,12 +291,12 @@ function cashSection(compact) {
     <div><div class="card"><h2>Upcoming sale closings <span class="chip">${selling.length}</span></h2>${sellTable}</div>${netCard}</div></div>`;
 }
 
-const FIELD_LBL = {purchase_price:'Purchase price',purchase_close_date:'Purchase closing date',funded:'Funded?',loan_amount:'Loan amount (or 0 = cash)',est_buy_closing_costs:'Buy closing costs',reno_scope:'Reno scope',reno_start_date:'Reno start',reno_end_date:'Reno end',target_sale_price:'Sale / list price',list_date:'List date',sale_contract_date:'Sale contract date',sale_close_date:'Sale closing date',sale_price:'Final sale price',est_sell_closing_costs:'Seller closing costs',loan_payoff:'Loan payoff',sale_splits:'Sale split'};
+const FIELD_LBL = {purchase_price:'Purchase price',purchase_close_date:'Purchase closing date',funded:'Funded?',loan_amount:'Loan amount (or 0 = cash)',est_buy_closing_costs:'Buy closing costs',reno_scope:'Reno scope',reno_start_date:'Reno start',reno_end_date:'Reno end',target_sale_price:'Sale / list price',list_date:'List date',sale_contract_date:'Sale contract date',sale_close_date:'Sale closing date',sale_price:'Final sale price',est_sell_closing_costs:'Seller closing costs',loan_payoff:'Loan payoff',sale_splits:'Sale split',as_is_price:'As-is list price',costs:'Cost list (closing, fee, carrying)',acquisition_fee:'Acquisition fee',carrying_costs:'Carrying costs',stage:'Stage'};
 function missingTable() {
   const g = D.G.slice().sort((a,b) => a.stage_no - b.stage_no || (b.missing_count - a.missing_count));
   return `<div class="card"><h2>What we're still missing <span class="chip warn">${g.reduce((a,x) => a + (n(x.missing_count)||0), 0)}</span><span class="sp"></span><span class="sm mut" style="font-weight:400">Rob sees this same list and fills it in with his 3F UPDATE emails</span></h2><div class="tw"><table><thead><tr><th>Address</th><th>Stage</th><th>Missing</th></tr></thead><tbody>
     ${g.map(x => `<tr class="row" data-id="${x.id}"><td class="b">${esc(x.address)}</td><td><span class="chip ${STAGE_CHIP[x.stage]||''}">${esc(x.stage)}</span></td>
-      <td>${(x.missing||[]).length ? (x.missing||[]).map(m => `<span class="chip warn" title="${esc(m.why)}" style="margin:2px 4px 2px 0">${esc(FIELD_LBL[m.field] || m.field)}</span>`).join('') : '<span class="chip ok">complete</span>'}</td></tr>`).join('')}
+      <td>${(x.missing||[]).length ? (x.missing||[]).map(m => `<div style="margin:3px 0"><span class="chip warn" style="margin-right:6px">${esc(FIELD_LBL[m.field] || m.field)}</span><span class="sm mut">${esc(m.why)}</span></div>`).join('') : '<span class="chip ok">complete</span>'}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 }
 function phaseCell(h) {
